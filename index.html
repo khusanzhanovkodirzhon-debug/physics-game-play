@@ -117,16 +117,18 @@ button{font:inherit;cursor:pointer;border:0}
 .cnt{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .cnt .pill{display:flex;align-items:center;gap:6px;font-weight:800;font-size:17px;white-space:nowrap}
 .cnt svg{width:20px;height:20px}
-#mm{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:clamp(112px,22vmin,170px);height:clamp(112px,22vmin,170px);border-radius:16px;background:rgba(11,22,64,.8);box-shadow:inset 0 0 0 2px rgba(242,182,50,.55),0 6px 16px rgba(0,0,0,.4);pointer-events:auto;transition:width .2s,height .2s}
-#mm.big{width:min(80vmin,420px);height:min(80vmin,420px)}
+#mm{position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 64px);width:clamp(78px,17vmin,120px);height:clamp(78px,17vmin,120px);border-radius:14px;background:rgba(11,22,64,.55);opacity:.9;box-shadow:inset 0 0 0 2px rgba(242,182,50,.55),0 6px 16px rgba(0,0,0,.4);pointer-events:auto;transition:width .2s,height .2s}
+#mm.big{width:min(72vmin,380px);height:min(72vmin,380px);background:rgba(11,22,64,.88);opacity:1;z-index:2}
 #mm canvas{width:100%;height:100%;display:block}
-#mmlab{position:absolute;left:0;right:0;top:-20px;text-align:center;font-size:12px;font-weight:800;color:#ffe7a8;text-shadow:0 1px 3px #000}
+#mmlab{display:none;position:absolute;left:0;right:0;top:-20px;text-align:center;font-size:12px;font-weight:800;color:#ffe7a8;text-shadow:0 1px 3px #000}
 #joyz{position:absolute;right:0;bottom:0;width:50%;height:62%;pointer-events:auto;touch-action:none}
 #joy{position:absolute;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;background:radial-gradient(rgba(11,22,64,.25),rgba(11,22,64,.55));box-shadow:inset 0 0 0 3px rgba(242,182,50,.6);pointer-events:none}
-#fire{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 150px);width:84px;height:84px;border-radius:50%;pointer-events:auto;touch-action:none;background:radial-gradient(circle at 35% 30%,#ff9a5a,#e0461f 60%,#a3260c);color:#fff;font:900 13px Nunito,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:0 5px 0 #6e1a08,0 8px 18px rgba(0,0,0,.45),inset 0 0 0 3px rgba(255,230,180,.6)}
+#fire{position:absolute;left:max(22px,env(safe-area-inset-left));bottom:calc(max(22px,env(safe-area-inset-bottom)) + 10px);width:88px;height:88px;border-radius:50%;pointer-events:auto;touch-action:none;background:radial-gradient(circle at 35% 30%,#ff9a5a,#e0461f 60%,#a3260c);color:#fff;font:900 13px Nunito,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:0 5px 0 #6e1a08,0 8px 18px rgba(0,0,0,.45),inset 0 0 0 3px rgba(255,230,180,.6)}
 #fire svg{width:34px;height:34px}
 #fire:active{transform:translateY(3px);box-shadow:0 2px 0 #6e1a08}
-@media(max-height:460px){#fire{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 128px);width:70px;height:70px}}
+@media(max-height:460px){#fire{bottom:max(16px,env(safe-area-inset-bottom));width:76px;height:76px}#mm{top:calc(max(8px,env(safe-area-inset-top)) + 58px)}}
+@media(max-width:700px),(max-height:460px){#mission{display:none}}
+@media(max-width:560px){#mm{top:calc(max(10px,env(safe-area-inset-top)) + 106px)}}
 #knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe58e,var(--gold) 55%,var(--gold2));box-shadow:0 4px 10px rgba(0,0,0,.45)}
 #mission{position:absolute;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 56px);font-size:14px;font-weight:700;color:#fff5d6;text-shadow:0 1px 4px #000;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #rst{position:absolute;right:max(12px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 84px);pointer-events:auto;font-size:14px;padding:8px 12px;min-height:40px}
@@ -413,8 +415,11 @@ renderer.toneMappingExposure=1.12;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(50,1,0.1,900);
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<1?62:50;camera.updateProjectionMatrix()}
-addEventListener('resize',resize);resize();
+function resize(){const vv=window.visualViewport;const w=Math.round(vv?vv.width:innerWidth)||innerWidth,h=Math.round(vv?vv.height:innerHeight)||innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<1?68:56;camera.updateProjectionMatrix()}
+const resizeSoon=()=>{resize();setTimeout(resize,120);setTimeout(resize,450)};
+addEventListener('resize',resizeSoon);addEventListener('orientationchange',resizeSoon);if(window.visualViewport)visualViewport.addEventListener('resize',resizeSoon);
+try{screen.orientation&&screen.orientation.addEventListener('change',resizeSoon)}catch(e){}
+resize();
 
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return t}
@@ -663,8 +668,10 @@ function buildLevel(idx,run){
  L.hero=makeHero(HEROES[save.hero]);L.hero.scale.setScalar(1.15);dyn.add(L.hero);
  spawnEnemies(M);
  const p=L.player;if(run.px!=null){p.x=run.px;p.z=run.pz}else{p.x=L.start.x;p.z=L.start.z}
+ {let best=0;for(let i=0;i<M.path.length;i++){const c=M.path[i];if(Math.abs(wx(c[0])-p.x)+Math.abs(wx(c[1])-p.z)<Math.abs(wx(M.path[best][0])-p.x)+Math.abs(wx(M.path[best][1])-p.z))best=i}
+  const a=M.path[best],b=M.path[Math.min(M.path.length-1,best+1)];L.yaw=Math.atan2(b[0]-a[0],b[1]-a[1]);p.rot=L.yaw;L.camManual=0}
  L.answered=L.cps.filter(c=>c.open).length;
- camera.position.set(p.x,14,p.z+9);
+ snapCamera();
  updateHUD();
 }
 
@@ -837,8 +844,10 @@ function step(dt,t){
  let ix=input.x+((keys.ArrowRight||keys.KeyD)?1:0)-((keys.ArrowLeft||keys.KeyA)?1:0);
  let iz=input.z+((keys.ArrowDown||keys.KeyS)?1:0)-((keys.ArrowUp||keys.KeyW)?1:0);
  const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
+ const fx=Math.sin(L.yaw),fz=Math.cos(L.yaw);// camera forward on the ground
+ const mvx=fx*(-iz)-fz*ix,mvz=fz*(-iz)+fx*ix;
  const MAXV=7;const k=1-Math.exp(-dt*(il>0.05?7:9));
- p.vx+=(ix*MAXV-p.vx)*k;p.vz+=(iz*MAXV-p.vz)*k;
+ p.vx+=(mvx*MAXV-p.vx)*k;p.vz+=(mvz*MAXV-p.vz)*k;
  p.x+=p.vx*dt;p.z+=p.vz*dt;
  collideWorld(p,PR);
  const cx=Math.round(p.x/CELL),cz=Math.round(p.z/CELL);for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){const x=cx+dx,z=cz+dz;if(x>=0&&z>=0&&x<L.W&&z<L.H)L.seen[z*L.W+x]=1}
@@ -859,11 +868,24 @@ function step(dt,t){
  L.dust.position.set(p.x+Math.sin(t*.17)*.4,Math.sin(t*.3)*.2,p.z);
  for(let i=L.burst.length-1;i>=0;i--){const b=L.burst[i];b.life-=dt;b.sp.scale.setScalar(1+(1-b.life)*6);b.sp.material.opacity=Math.max(0,b.life);if(b.life<=0){dyn.remove(b.sp);L.burst.splice(i,1)}}
  L.saveT=(L.saveT||0)+dt;if(L.saveT>6){L.saveT=0;saveRun()}
- const portrait=camera.aspect<1;const off=portrait?[0,14,10]:[0,10,8.6];
- const tx=p.x+off[0],ty=off[1],tz=p.z+off[2];const ck=1-Math.exp(-dt*5);
- camera.position.x+=(tx-camera.position.x)*ck;camera.position.y+=(ty-camera.position.y)*ck;camera.position.z+=(tz-camera.position.z)*ck;
- camera.lookAt(camera.position.x-off[0],1,camera.position.z-off[2]);
+  chaseCamera(dt,sp);
 }
+/* third-person chase camera (behind the hero, like GTA); it slides in when a wall is in the way */
+function chaseCamera(dt,sp){const p=L.player;L.camManual=(L.camManual||0)-dt;
+ if(sp>1.2&&L.camManual<=0){const fwd=(p.vx*Math.sin(L.yaw)+p.vz*Math.cos(L.yaw))/sp;if(fwd>-.4){let d=p.rot-L.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));L.yaw+=d*Math.min(1,dt*2.4)}}
+ const fx=Math.sin(L.yaw),fz=Math.cos(L.yaw),portrait=camera.aspect<1,DIST=portrait?6.8:6,HGT=portrait?4:3.4,hy=1.9;
+ let dist=DIST;for(let t=.5;t<=DIST;t+=.2){const x=p.x-fx*t,z=p.z-fz*t;const cx=Math.round(x/CELL),cz=Math.round(z/CELL);
+  if(solidAt(cx,cz)){dist=Math.max(.9,t-.45);break}
+  const lx=x-cx*CELL,lz=z-cz*CELL,m=CELL/2-.35;if((Math.abs(lx)>m&&solidAt(cx+Math.sign(lx),cz))||(Math.abs(lz)>m&&solidAt(cx,cz+Math.sign(lz)))){dist=Math.max(.9,t-.25);break}}
+ // when a wall is close behind, rise above the wall tops instead of hugging the hero's back
+ const f=Math.min(1,dist/DIST),tx=p.x-fx*dist,tz=p.z-fz*dist,ty=HGT+(1-f)*2.6;
+ const ck=1-Math.exp(-dt*9),cam=camera.position;cam.x+=(tx-cam.x)*ck;cam.y+=(ty-cam.y)*ck;cam.z+=(tz-cam.z)*ck;
+ camera.lookAt(p.x+fx*2.2,1.45,p.z+fz*2.2)}
+function snapCamera(){const p=L.player,fx=Math.sin(L.yaw),fz=Math.cos(L.yaw);camera.position.set(p.x-fx*1.2,3,p.z-fz*1.2);camera.lookAt(p.x+fx*2.2,1.45,p.z+fz*2.2)}
+// drag on the free part of the screen to turn the camera
+{let did=null,lx=0;canvas.addEventListener('pointerdown',e=>{if(!L||mode!=='play'||did!==null)return;did=e.pointerId;lx=e.clientX;try{canvas.setPointerCapture(did)}catch(_){}});
+ canvas.addEventListener('pointermove',e=>{if(e.pointerId!==did||!L)return;const dx=e.clientX-lx;lx=e.clientX;L.yaw-=dx*.009;L.camManual=1.8});
+ const up=e=>{if(e.pointerId===did)did=null};canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up)}
 function spawnBurst(x,y,z,c){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.glow,color:c,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.position.set(x,y,z);dyn.add(sp);L.burst.push({sp,life:1})}
 function openObj(o){if(o.open)return;o.open=true;o.anim=0;
  // give this obstacle its own copies of shared materials before fading them
