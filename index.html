@@ -847,10 +847,24 @@ function step(dt,t){
  let ix=input.x+((keys.ArrowRight||keys.KeyD)?1:0)-((keys.ArrowLeft||keys.KeyA)?1:0);
  let iz=input.z+((keys.ArrowDown||keys.KeyS)?1:0)-((keys.ArrowUp||keys.KeyW)?1:0);
  const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
- const fx=Math.sin(L.yaw),fz=Math.cos(L.yaw);// camera forward on the ground
+ // input frame is latched while the stick is held, so "left" stays left even while the camera turns
+ const sa=Math.atan2(ix,-iz);
+ if(il<.15||L.inYaw==null||Math.abs(sa)<.6||Math.abs(Math.atan2(Math.sin(sa-L.stickA),Math.cos(sa-L.stickA)))>.7){L.inYaw=L.yaw;L.stickA=sa}
+ const fx=Math.sin(L.inYaw),fz=Math.cos(L.inYaw);
  const mvx=fx*(-iz)-fz*ix,mvz=fz*(-iz)+fx*ix;
- const MAXV=7;const k=1-Math.exp(-dt*(il>0.05?7:9));
- p.vx+=(mvx*MAXV-p.vx)*k;p.vz+=(mvz*MAXV-p.vz)*k;
+ // corridor assist: move only along the maze axes, pick the nearest open corridor, keep to its middle
+ let ax=0,az=0;
+ if(il>.12){const want=Math.atan2(mvx,mvz),cx=Math.round(p.x/CELL),cz=Math.round(p.z/CELL);
+  const opts=[[0,1],[1,0],[0,-1],[-1,0]].map(([dx,dz])=>{const a=Math.atan2(dx,dz);return{dx,dz,d:Math.abs(Math.atan2(Math.sin(a-want),Math.cos(a-want)))}}).sort((a,b)=>a.d-b.d);
+  const vs=Math.hypot(p.vx,p.vz);
+  for(const o of opts){if(o.d>1.66)break;if(vs>1.5&&(o.dx*p.vx+o.dz*p.vz)/vs<-.5&&o.d>.8)continue;if(canGo(cx,cz,o.dx,o.dz)){ax=o.dx;az=o.dz;break}}
+  // forward pressed but blocked (e.g. facing a wall in a corner): follow the only corridor that continues
+  if(!ax&&!az&&Math.abs(sa)<.6){const lx=L.lastAx||[0,0];const ok=[[0,1],[1,0],[0,-1],[-1,0]].filter(([dx,dz])=>!(dx===-lx[0]&&dz===-lx[1])&&canGo(cx,cz,dx,dz));if(ok.length===1){ax=ok[0][0];az=ok[0][1]}}
+  if(ax||az)L.lastAx=[ax,az]}
+ function canGo(cx,cz,dx,dz){if(!solidAt(cx+dx,cz+dz))return true;const o=L.cellObj[(cz+dz)*L.W+cx+dx];if(!o||o.open)return false;return (CELL/2-PR-.06)-((p.x-cx*CELL)*dx+(p.z-cz*CELL)*dz)>.03}
+ const spd=7*Math.min(1,il),k=1-Math.exp(-dt*(il>0.05?9:10));
+ p.vx+=(ax*spd-p.vx)*k;p.vz+=(az*spd-p.vz)*k;
+ if(ax||az){const cx=Math.round(p.x/CELL)*CELL,cz=Math.round(p.z/CELL)*CELL,c=Math.min(1,dt*7);if(ax)p.z+=(cz-p.z)*c;else p.x+=(cx-p.x)*c}
  p.x+=p.vx*dt;p.z+=p.vz*dt;
  collideWorld(p,PR);
  const cx=Math.round(p.x/CELL),cz=Math.round(p.z/CELL);for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){const x=cx+dx,z=cz+dz;if(x>=0&&z>=0&&x<L.W&&z<L.H)L.seen[z*L.W+x]=1}
@@ -875,7 +889,7 @@ function step(dt,t){
 }
 /* third-person chase camera (behind the hero, like GTA); it slides in when a wall is in the way */
 function chaseCamera(dt,sp){const p=L.player;L.camManual=(L.camManual||0)-dt;
- if(sp>1.2&&L.camManual<=0){const fwd=(p.vx*Math.sin(L.yaw)+p.vz*Math.cos(L.yaw))/sp;if(fwd>-.4){let d=p.rot-L.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));L.yaw+=d*Math.min(1,dt*2.4)}}
+ if(sp>1.5&&L.camManual<=0){const tg=Math.atan2(p.vx,p.vz);let d=tg-L.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<2.6)L.yaw+=d*Math.min(1,dt*2.2)}
  const fx=Math.sin(L.yaw),fz=Math.cos(L.yaw),portrait=camera.aspect<1,DIST=portrait?5.6:5,HGT=portrait?3.2:2.9,hy=1.9,SH=.65;
  let dist=DIST;for(let t=.5;t<=DIST;t+=.2){const x=p.x-fx*t,z=p.z-fz*t;const cx=Math.round(x/CELL),cz=Math.round(z/CELL);
   if(solidAt(cx,cz)){dist=Math.max(.9,t-.45);break}
